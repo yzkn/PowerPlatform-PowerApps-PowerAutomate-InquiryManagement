@@ -1,0 +1,146 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedcommondataserviceforapps_shimpu"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Message が追加または変更されたとき": {
+          "type": "OpenApiConnectionWebhook",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/entityname": "ya_message",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "ya_status,ya_inquiry",
+              "subscriptionRequest/filterexpression": "_ya_status_value ne null and _ya_inquiry_value ne null"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Status が入っている最新の Message を探す": {
+          "runAfter": {},
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "ya_messages",
+              "$select": "ya_messageid,_ya_status_value",
+              "$filter": "_ya_inquiry_value eq @{triggerOutputs()?['body/_ya_inquiry_value']} and _ya_status_value ne null and statecode eq 0",
+              "$orderby": "createdon desc",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Inquiry を読む": {
+          "runAfter": {
+            "Status が入っている最新の Message を探す": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "ya_inquiries",
+              "recordId": "@triggerOutputs()?['body/_ya_inquiry_value']",
+              "$select": "ya_inquiryid,_ya_status_value"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Status を変えるか": {
+          "runAfter": {
+            "Inquiry を読む": [
+              "Succeeded"
+            ]
+          },
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@first(outputs('Status が入っている最新の Message を探す')?['body/value'])?['ya_messageid']",
+                  "@triggerOutputs()?['body/ya_messageid']"
+                ]
+              },
+              {
+                "not": {
+                  "equals": [
+                    "@first(outputs('Status が入っている最新の Message を探す')?['body/value'])?['_ya_status_value']",
+                    "@outputs('Inquiry を読む')?['body/_ya_status_value']"
+                  ]
+                }
+              }
+            ]
+          },
+          "actions": {
+            "Inquiry の Status を変える": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_inquiries",
+                  "recordId": "@triggerOutputs()?['body/_ya_inquiry_value']",
+                  "item/ya_Status@odata.bind": "/ya_shimpustatuses(@{first(outputs('Status が入っている最新の Message を探す')?['body/value'])?['_ya_status_value']})"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

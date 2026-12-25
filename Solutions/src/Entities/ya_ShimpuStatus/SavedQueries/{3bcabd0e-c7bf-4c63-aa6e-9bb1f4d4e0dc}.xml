@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{3bcabd0e-c7bf-4c63-aa6e-9bb1f4d4e0dc}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="ya_name" select="1" icon="1" preview="1">
+        <row name="result" id="ya_shimpustatusid">
+          <cell name="ya_name" width="300" />
+          <cell name="ya_sortorder" width="100" />
+          <cell name="ya_isclosed" width="100" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="ya_shimpustatus">
+          <attribute name="ya_shimpustatusid" />
+          <attribute name="ya_name" />
+          <attribute name="createdon" />
+          <attribute name="ya_sortorder" />
+          <attribute name="ya_isclosed" />
+          <order attribute="ya_sortorder" descending="false" />
+          <order attribute="ya_name" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="1" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="非アクティブなShimpuStatuses" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

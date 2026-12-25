@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{790bfcf9-7573-4bcf-96d0-b7a27cc1dd13}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="ya_name" select="1" icon="1" preview="1">
+        <row name="result" id="ya_shimpusystemid">
+          <cell name="ya_name" width="300" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>1</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="ya_shimpusystem">
+          <attribute name="ya_shimpusystemid" />
+          <attribute name="ya_name" />
+          <attribute name="createdon" />
+          <order attribute="ya_name" descending="false" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="ShimpuSystemの高度な検索ビュー" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>
